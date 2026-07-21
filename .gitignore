@@ -46,3 +46,12 @@ coverage/
 # Misc
 *.tgz
 *.tar.gz
+
+# Upload temp files
+apps/api/uploads/
+
+# Test encoding
+test-encoding.cjs
+
+# SQLite database
+*.db

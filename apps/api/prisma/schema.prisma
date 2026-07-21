@@ -1,0 +1,66 @@
+// Prisma Schema for Excel Reconciliation Tool
+// 数据库: SQLite
+// ORM: Prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// 对账任务表
+/// 存储对账任务的基本信息和配置
+model ReconciliationTask {
+  id          String    @id @default(uuid())
+  status      String    @default("pending") // pending | processing | completed | failed
+  fileAPath   String                      // 文件A路径
+  fileBPath   String                      // 文件B路径
+  primaryKey  String                      // 匹配主键列名
+  config      String    @default("{}")    // JSON配置: amountThreshold, timeTolerance, dedup
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?                   // 完成时间
+
+  // 关联关系：一个任务有多个结果
+  results TaskResult[]
+
+  @@map("reconciliation_tasks")
+}
+
+/// 对账结果表
+/// 存储每条对账匹配结果
+model TaskResult {
+  id         String  @id @default(uuid())
+  taskId     String                      // 外键关联ReconciliationTask
+  primaryKey String?                     // 主键值
+  type       String                      // matched | single_side_a | single_side_b | amount_mismatch | invalid | format_error
+  dataA      String?                     // JSON: 文件A数据（可为null，B单边时）
+  dataB      String?                     // JSON: 文件B数据（可为null，单边时）
+  difference String?                     // JSON: 差异详情
+  reason     String?                     // 原因说明（用于 invalid/format_error）
+
+  // 关联关系：结果属于某个任务
+  task ReconciliationTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([type])
+  @@map("task_results")
+}
+
+/// 文件记录表
+/// 存储上传文件的信息和过期时间
+model FileRecord {
+  id           String   @id @default(uuid())
+  originalName String                     // 原始文件名
+  storedPath   String                     // 存储路径
+  size         Int                                   // 文件大小（字节）
+  mimeType     String                     // 文件类型
+  createdAt    DateTime @default(now())               // 上传时间
+  expiresAt    DateTime                               // 过期时间（24小时后）
+
+  @@index([expiresAt])
+  @@map("file_records")
+}
