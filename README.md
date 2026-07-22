@@ -238,4 +238,4 @@ npx prisma studio
 
 ## 许可证
 
-私有项目
+MIT
