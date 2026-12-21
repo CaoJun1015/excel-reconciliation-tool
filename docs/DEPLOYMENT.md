@@ -460,4 +460,4 @@ docker-compose up -d --build
 
 ## 许可证
 
-私有项目
+本项目采用 [MITNC-1.0](../LICENSE)。

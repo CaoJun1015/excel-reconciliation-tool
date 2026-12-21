@@ -2,6 +2,7 @@
   "name": "excel-reconciliation",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Excel对账系统",
   "scripts": {
